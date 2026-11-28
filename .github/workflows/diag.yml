@@ -1,0 +1,40 @@
+name: OCI Diagnostic (temp)
+on:
+  workflow_dispatch:
+
+env:
+  OCI_CLI_REGION: "us-sanjose-1"
+  OCI_CLI_USER: ${{ secrets.OCI_CLI_USER }}
+  OCI_CLI_TENANCY: ${{ secrets.OCI_CLI_TENANCY }}
+  OCI_CLI_FINGERPRINT: ${{ secrets.OCI_CLI_FINGERPRINT }}
+  OCI_CLI_KEY_CONTENT: ${{ secrets.OCI_CLI_KEY_CONTENT }}
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup OCI CLI and query resources
+        run: |
+          pip install oci-cli
+
+          mkdir -p ~/.oci
+          echo "${{ secrets.OCI_CLI_KEY_CONTENT }}" > ~/.oci/oci_api_key.pem
+          chmod 600 ~/.oci/oci_api_key.pem
+          echo "[DEFAULT]" > ~/.oci/config
+          echo "user=${{ secrets.OCI_CLI_USER }}" >> ~/.oci/config
+          echo "tenancy=${{ secrets.OCI_CLI_TENANCY }}" >> ~/.oci/config
+          echo "fingerprint=${{ secrets.OCI_CLI_FINGERPRINT }}" >> ~/.oci/config
+          echo "key_file=~/.oci/oci_api_key.pem" >> ~/.oci/config
+          echo "region=${{ env.OCI_CLI_REGION }}" >> ~/.oci/config
+
+          echo "=== Availability Domains ==="
+          oci iam availability-domain list --query 'data[].name' --output table
+
+          echo "=== Subnets ==="
+          oci network subnet list --compartment-id "${{ secrets.OCI_COMPARTMENT_ID }}" --query 'data[].{"Name":"display-name", OCID:id}' --output table
+
+          echo "=== Latest Ubuntu 22.04 image (A1.Flex) ==="
+          oci compute image list --compartment-id "${{ secrets.OCI_COMPARTMENT_ID }}" --operating-system "Canonical Ubuntu" --operating-system-version "22.04" --shape VM.Standard.A1.Flex --sort-by TIMECREATED --query 'data[0].{"DisplayName":"display-name", OCID:id}' --output table
+
+          echo "=== Existing compute instances ==="
+          oci compute instance list --compartment-id "${{ secrets.OCI_COMPARTMENT_ID }}" --query 'data[].{"Name":"display-name", Shape:shape, State:"lifecycle-state"}' --output table
