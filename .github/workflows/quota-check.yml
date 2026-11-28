@@ -32,23 +32,23 @@ jobs:
             --service-name compute --limit-name standard-a1-core-count \
             --compartment-id "${{ secrets.OCI_CLI_TENANCY }}" \
             --availability-domain "FjDA:US-SANJOSE-1-AD-1" \
-            --query '{"Limit": "limit", "Used": "used", "Available": "available"}' --output table
+            --output json
 
           echo "=== A1 core limit (regional) ==="
           oci limits resource-availability get \
             --service-name compute --limit-name standard-a1-core-regional-count \
             --compartment-id "${{ secrets.OCI_CLI_TENANCY }}" \
-            --query '{"Limit": "limit", "Used": "used", "Available": "available"}' --output table
+            --output json
 
           echo "=== A1 memory limit (AD-scoped) ==="
           oci limits resource-availability get \
             --service-name compute --limit-name standard-a1-memory-count \
             --compartment-id "${{ secrets.OCI_CLI_TENANCY }}" \
             --availability-domain "FjDA:US-SANJOSE-1-AD-1" \
-            --query '{"Limit": "limit", "Used": "used", "Available": "available"}' --output table
+            --output json
 
           echo "=== A1 memory limit (regional) ==="
           oci limits resource-availability get \
             --service-name compute --limit-name standard-a1-memory-regional-count \
             --compartment-id "${{ secrets.OCI_CLI_TENANCY }}" \
-            --query '{"Limit": "limit", "Used": "used", "Available": "available"}' --output table
+            --output json
