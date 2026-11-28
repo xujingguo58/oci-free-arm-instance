@@ -80,3 +80,24 @@ jobs:
             echo "Error: Success string not found in OCI output. Failing the step."
             exit 1
           fi
+
+      - name: Send success email
+        if: steps.create_vm.outcome == 'success'
+        uses: dawidd6/action-send-mail@v4
+        with:
+          server_address: smtp.qq.com
+          server_port: 465
+          secure: true
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+          to: ${{ secrets.MAIL_TO }}
+          from: "OCI Grabber <${{ secrets.MAIL_USERNAME }}>"
+          subject: "🎉 Oracle ARM 抢到了！请立即停用 workflow"
+          body: |
+            A1.Flex 2核/12G 实例创建成功（us-sanjose-1）！
+
+            ⚠️ 请立即禁用 workflow，防止重复创建：
+            https://github.com/xujingguo58/oci-free-arm-instance/actions
+
+            Oracle API 返回详情：
+            ${{ steps.create_vm.outputs.log_data }}
