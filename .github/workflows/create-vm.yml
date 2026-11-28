@@ -64,6 +64,9 @@ jobs:
             --display-name "a1-free-vm" \
             --boot-volume-size-in-gbs 100 2>&1 || true)
 
+          # Echo API response to stdout so it is visible in Actions logs
+          echo "$OCI_OUTPUT"
+
           # Store the log as a GitHub step output
           echo "log_data<<EOF" >> $GITHUB_OUTPUT
           echo "$OCI_OUTPUT" >> $GITHUB_OUTPUT
