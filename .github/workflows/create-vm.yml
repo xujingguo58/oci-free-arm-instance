@@ -56,13 +56,13 @@ jobs:
             --compartment-id "$COMPARTMENT_ID" \
             --availability-domain "$AD_NAME" \
             --shape "VM.Standard.A1.Flex" \
-            --shape-config '{"ocpus":2,"memoryInGBs":12}' \
+            --shape-config '{"ocpus":1,"memoryInGBs":6}' \
             --subnet-id "$SUBNET_ID" \
             --image-id "$IMAGE_ID" \
             --ssh-authorized-keys-file "/home/runner/my_ssh_key.pub" \
             --assign-public-ip true \
             --display-name "a1-free-vm" \
-            --boot-volume-size-in-gbs 100 2>&1 || true)
+            --boot-volume-size-in-gbs 50 2>&1 || true)
 
           # Echo API response to stdout so it is visible in Actions logs
           echo "$OCI_OUTPUT"
@@ -94,10 +94,10 @@ jobs:
           from: "OCI Grabber <${{ secrets.MAIL_USERNAME }}>"
           subject: "🎉 Oracle ARM 抢到了！请立即停用 workflow"
           body: |
-            A1.Flex 2核/12G 实例创建成功（us-sanjose-1）！
+            A1.Flex 1核/6G 实例创建成功（us-sanjose-1）！
 
             ⚠️ 请立即禁用 workflow，防止重复创建：
-            https://github.com/xujingguo58/oci-free-arm-instance/actions
+            https://github.com/xujingguo58/oci-free-grabber/actions
 
             Oracle API 返回详情：
             ${{ steps.create_vm.outputs.log_data }}
